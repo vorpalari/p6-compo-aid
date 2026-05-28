@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P6 Composition Aid</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1a1a2e;--gold:#f9c74f;--sw:#fffdf9;--mint:#43aa8b;--lilac:#c77dff;--blue:#4cc9f0;--coral:#f4845f;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;min-height:100vh;padding:24px 16px 48px;color:var(--navy);background:#fff5f0;background-image:radial-gradient(circle at 10% 15%,rgba(255,180,140,.25) 0%,transparent 40%),radial-gradient(circle at 90% 85%,rgba(200,180,255,.25) 0%,transparent 40%);}
+.page{max-width:820px;margin:0 auto;}
+.header{text-align:center;margin-bottom:24px;}
+.badge{display:inline-block;color:white;font-family:'Fredoka One',sans-serif;font-size:13px;letter-spacing:2px;padding:4px 16px;border-radius:20px;margin-bottom:10px;}
+.main-title{font-family:'Fredoka One',sans-serif;font-size:clamp(24px,6vw,46px);color:var(--navy);line-height:1.1;}
+.theme-pill{display:inline-block;margin-top:10px;color:var(--navy);font-weight:800;font-size:16px;padding:6px 22px;border-radius:30px;}
+.theme-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;}
+.theme-tab{border-radius:14px;padding:12px 8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;text-align:center;border:2px solid transparent;line-height:1.3;-webkit-appearance:none;appearance:none;}
+.theme-tab .t-emoji{font-size:22px;display:block;margin-bottom:4px;}
+@media(max-width:460px){.theme-tabs{grid-template-columns:repeat(2,1fr);}}
+.card{background:var(--sw);border-radius:20px;padding:22px 24px;margin-bottom:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.card-title{font-family:'Fredoka One',sans-serif;font-size:19px;color:var(--navy);}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+.topic-btn{border-radius:14px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.4;border:2px solid transparent;-webkit-appearance:none;appearance:none;}
+.topic-btn .emoji{font-size:20px;display:block;margin-bottom:4px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+/* tappable chip */
+.chip{display:inline-block;padding:5px 13px;border-radius:30px;font-size:14px;font-weight:700;border:2px solid transparent;cursor:pointer;transition:opacity .15s;}
+.chip.used{opacity:.4;outline:2px solid #333;}
+.chip-blue{background:#daf0fb;color:#0077a8;border-color:#b0dff5;}
+.chip-mint{background:#d4f5ea;color:#1a7a5b;border-color:#a8e6d0;}
+.chip-gold{background:#fff3cc;color:#8a5e00;border-color:#f5d87a;}
+.chip-lilac{background:#ede0ff;color:#6a00c8;border-color:#d5b8ff;}
+.chip-coral{background:#fde8e0;color:#a83a00;border-color:#f9c4aa;}
+.chip-pink{background:#ffe0ef;color:#8a0040;border-color:#ffb3d1;}
+.chip-slate{background:#e8eaf0;color:#3a4060;border-color:#c8ccdc;}
+.chip-orange{background:#fff0e0;color:#8a4400;border-color:#ffd0a0;}
+/* tappable phrase */
+.phrase-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.phrase-list li{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:600;line-height:1.5;padding:7px 12px;border-radius:10px;cursor:pointer;transition:opacity .15s;}
+.phrase-list li.used{opacity:.4;outline:2px solid #555;border-radius:10px;}
+/* tappable connector */
+.conj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;}
+.conj-card{background:linear-gradient(135deg,#fff3cc,#fce788);border-radius:12px;padding:10px 12px;text-align:center;font-weight:800;font-size:13px;color:#7a5000;border:2px solid #f5c800;box-shadow:0 3px 0 #d4aa00;cursor:pointer;transition:opacity .15s;}
+.conj-card.used{opacity:.4;outline:2px solid #555;box-shadow:none;}
+.conj-card small{display:block;font-size:10px;font-weight:600;color:#a07000;margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+.tap-hint-ref{font-size:11px;font-weight:700;color:#888;padding:6px 10px;background:#f5f5f5;border-radius:8px;margin-bottom:10px;text-align:center;}
+.snt-card{background:#fff8ee;border:2px solid #ffd99a;}
+.snt-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+@media(max-width:500px){.snt-row{grid-template-columns:1fr;}}
+.snt-box{border-radius:14px;padding:14px 16px;}
+.snt-tell{background:#fde8e0;border:2px solid #f9c4aa;}
+.snt-show{background:#d4f5ea;border:2px solid #a8e6d0;}
+.snt-label{font-family:'Fredoka One',sans-serif;font-size:13px;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.snt-tell .snt-label{color:#a83a00;}
+.snt-show .snt-label{color:#1a7a5b;}
+.snt-box p{font-size:14px;line-height:1.8;font-weight:600;color:#2a2a3e;}
+.snt-tip{margin-top:12px;padding:10px 14px;background:#fff3cc;border-radius:10px;border-left:4px solid var(--gold);font-size:13px;font-weight:700;color:#7a5000;line-height:1.6;}
+.compo-card{border-radius:20px;padding:22px 24px;margin-bottom:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.compo-title{font-family:'Fredoka One',sans-serif;font-size:16px;margin-bottom:14px;text-align:center;padding:8px 16px;border-radius:10px;}
+.para-block{margin-bottom:12px;padding:13px 15px;border-radius:14px;background:white;border:1.5px solid #eee;}
+.para-label{display:inline-block;font-family:'Fredoka One',sans-serif;font-size:11px;letter-spacing:1px;padding:3px 10px;border-radius:20px;margin-bottom:8px;color:white;}
+.label-intro{background:var(--blue);}
+.label-build{background:#f9c74f;color:#7a5000!important;}
+.label-problem{background:var(--coral);}
+.label-solution{background:var(--mint);}
+.label-moral{background:var(--lilac);}
+.para-block p{font-size:14.5px;line-height:2.2;color:#2a2a3e;}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;padding:10px 14px;background:white;border-radius:10px;border:1.5px solid #eee;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#444;}
+.legend-dot{width:13px;height:13px;border-radius:3px;flex-shrink:0;}
+.compo-btn-row{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.edit-btn{display:flex;align-items:center;gap:6px;border-radius:10px;padding:6px 12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none;border:2px solid #c8b0ff;background:#ede0ff;color:#5500aa;}
+.edit-btn.active{background:#c77dff;border-color:#c77dff;color:white;}
+.save-btn{display:flex;align-items:center;gap:6px;border-radius:10px;padding:6px 12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none;border:2px solid #a8e6d0;background:#d4f5ea;color:#1a7a5b;}
+.save-btn.saved{background:#43aa8b;border-color:#43aa8b;color:white;}
+.para-block p[contenteditable="true"]{outline:2px dashed #c77dff;border-radius:6px;padding:4px 6px;background:#faf5ff;cursor:text;}
+.review-card{background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 8px 32px rgba(26,26,46,.25);}
+.review-card .card-title{color:white;}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:520px){.review-grid{grid-template-columns:1fr;}}
+.review-item{background:rgba(255,255,255,.08);border-radius:14px;padding:14px;border:1.5px solid rgba(255,255,255,.12);}
+.review-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.5);font-weight:700;margin-bottom:5px;}
+.review-question{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:10px;line-height:1.4;}
+.review-target{display:flex;align-items:center;gap:7px;}
+.target-badge{font-family:'Fredoka One',sans-serif;font-size:20px;color:var(--gold);}
+.target-text{font-size:11px;color:rgba(255,255,255,.45);font-weight:600;text-transform:uppercase;}
+.type-options{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.type-opt{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;color:rgba(255,255,255,.7);cursor:pointer;font-family:'Nunito',sans-serif;-webkit-appearance:none;appearance:none;}
+.counter-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.counter-btn{width:36px;height:36px;border-radius:8px;border:none;font-size:22px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.2);color:white;font-family:'Nunito',sans-serif;-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;line-height:1;}
+.counter-val{font-family:'Fredoka One',sans-serif;font-size:28px;color:white;min-width:34px;text-align:center;}
+.progress-bar-wrap{background:rgba(255,255,255,.1);border-radius:10px;height:6px;margin-top:8px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:10px;background:var(--gold);width:0%;}
+.cheer{font-size:12px;font-weight:700;color:var(--gold);margin-top:5px;min-height:16px;}
+.print-note{text-align:center;font-size:12px;color:#999;margin-top:20px;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="badge" id="theme-badge" style="background:#c0392b;">PRIMARY 6 &middot; COMPOSITION AID</div>
+  <div class="main-title">Let's Write a <span id="theme-title-span" style="color:#c0392b;">Great Story!</span></div>
+  <div class="theme-pill" id="theme-pill" style="background:#fde8e0;box-shadow:0 4px 0 #f9c4aa;">Pick a Theme Below</div>
+</div>
+
+<div class="theme-tabs">
+  <button class="theme-tab" id="ttab-courage" style="background:#fff0e0;border-color:#ffd0a0;color:#8a4400;" onclick="selectTheme('courage')"><span class="t-emoji">&#128170;</span>Courage</button>
+  <button class="theme-tab" id="ttab-friendship" style="background:#ffe0ef;border-color:#ffb3d1;color:#8a0040;" onclick="selectTheme('friendship')"><span class="t-emoji">&#129309;</span>Friendship</button>
+  <button class="theme-tab" id="ttab-perseverance" style="background:#daf0fb;border-color:#b0dff5;color:#005a80;" onclick="selectTheme('perseverance')"><span class="t-emoji">&#127945;</span>Perseverance</button>
+  <button class="theme-tab" id="ttab-gratitude" style="background:#d4f5ea;border-color:#a8e6d0;color:#1a5c45;" onclick="selectTheme('gratitude')"><span class="t-emoji">&#128149;</span>Gratitude</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon" id="topic-icon" style="background:#fde8e0;">&#128210;</div>
+    <div class="card-title">Pick Your Topic</div>
+  </div>
+  <div class="topic-grid" id="topic-grid"><div style="font-size:14px;font-weight:700;color:#999;padding:8px;">Pick a theme first</div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon" style="background:#daf0fb;">&#128172;</div>
+    <div class="card-title">Helping Words</div>
+  </div>
+  <div class="tap-hint-ref">&#128070; Tap a word when you use it in your composition to count it</div>
+  <div class="chips" id="words-chips"><span style="font-size:14px;font-weight:700;color:#999;">Pick a theme to see helping words.</span></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon" style="background:#d4f5ea;">&#10024;</div>
+    <div class="card-title">Helping Phrases</div>
+  </div>
+  <div class="tap-hint-ref">&#128070; Tap a phrase when you use it in your composition to count it</div>
+  <ul class="phrase-list" id="phrases-list"><li style="background:#f5f7ff;border-left:4px solid #ccc;cursor:default;"><span>&#128072;</span> Pick a theme to see helping phrases.</li></ul>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon" style="background:#fff3cc;">&#128279;</div>
+    <div class="card-title">Helping Connectors</div>
+  </div>
+  <div class="tap-hint-ref">&#128070; Tap a connector when you use it in your composition to count it</div>
+  <div class="conj-grid" id="conj-grid">
+    <div class="conj-card" onclick="tapRef(this,'conn')">However<small>contrast</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Although<small>contrast</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Suddenly<small>turning point</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Furthermore<small>adding on</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Consequently<small>result</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Despite this<small>contrast</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Meanwhile<small>same time</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">As a result<small>consequence</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">In spite of this<small>contrast</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">Before long<small>after a while</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">At that moment<small>turning point</small></div>
+    <div class="conj-card" onclick="tapRef(this,'conn')">In the end<small>conclusion</small></div>
+  </div>
+</div>
+
+<div class="card snt-card">
+  <div class="card-header">
+    <div class="card-icon" style="background:#ffd99a;">&#127917;</div>
+    <div class="card-title">Show, Don't Tell!</div>
+  </div>
+  <p style="font-size:13.5px;font-weight:700;color:#7a5000;margin-bottom:12px;">At P6, show feelings through body, action, and inner thought together.</p>
+  <div class="snt-row" id="snt-examples">
+    <div class="snt-box snt-tell"><div class="snt-label">&#10060; TELL</div><p>Kai was nervous. He was worried he would fail.</p></div>
+    <div class="snt-box snt-show"><div class="snt-label">&#10003; SHOW</div><p>Kai stared at the paper, his hands damp. He told himself to breathe. One question at a time, he thought.</p></div>
+  </div>
+  <div class="snt-tip" id="snt-tip">&#128161; Pick a theme above to see a Show Not Tell example for that mood.</div>
+</div>
+
+<div class="card compo-card" id="compo-card" style="border:2px solid #fde8e0;">
+  <div class="card-header">
+    <div class="card-icon" id="compo-icon" style="background:#fde8e0;">&#128221;</div>
+    <div class="card-title">Sample Composition</div>
+    <div class="compo-btn-row">
+      <button class="edit-btn" id="edit-btn" onclick="toggleEdit()">&#9999;&#65039; Edit</button>
+      <button class="save-btn" id="save-btn" onclick="saveCompo()">&#128190; Save</button>
+    </div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#fff3b0;"></div> Good Word</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d4f5ea;"></div> Good Phrase</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fde0ec;"></div> Connector</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e4d9ff;"></div> Dialogue</div>
+  </div>
+  <div id="compo-area"><p style="font-size:14px;font-weight:700;color:#999;text-align:center;padding:20px 0;">Pick a theme and topic above to see a sample composition.</p></div>
+</div>
+
+<div class="review-card">
+  <div class="card-header" style="margin-bottom:0;">
+    <div class="card-icon" style="background:rgba(255,255,255,.15);font-size:20px;">&#128269;</div>
+    <div class="card-title">Let's Review Your Composition!</div>
+  </div>
+  <p style="font-size:12px;color:rgba(255,255,255,.45);margin-top:5px;font-weight:600;">Tap words, phrases and connectors above when you use them in your own writing to count them here.</p>
+  <div class="review-grid">
+    <div class="review-item">
+      <div class="review-label">Question 1</div>
+      <div class="review-question">What type of intro did you write?</div>
+      <div class="type-options">
+        <button class="type-opt" id="opt-setting"   onclick="selectIntro('setting')">&#127756; Setting</button>
+        <button class="type-opt" id="opt-dialogue"  onclick="selectIntro('dialogue')">&#128172; Dialogue</button>
+        <button class="type-opt" id="opt-flashback" onclick="selectIntro('flashback')">&#9203; Flashback</button>
+        <button class="type-opt" id="opt-person"    onclick="selectIntro('person')">&#128100; Person</button>
+      </div>
+      <div class="cheer" id="cheer-intro"></div>
+    </div>
+    <div class="review-item">
+      <div class="review-label">Question 2</div>
+      <div class="review-question">Connectors used</div>
+      <div class="review-target"><div class="target-badge">&#127919; 6</div><div class="target-text">Target</div></div>
+      <div class="counter-row">
+        <button class="counter-btn" onclick="manualCounter('conn',-1)">&#8722;</button>
+        <div class="counter-val" id="val-conn">0</div>
+        <button class="counter-btn" onclick="manualCounter('conn',1)">&#43;</button>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-conn"></div></div>
+      <div class="cheer" id="cheer-conn"></div>
+    </div>
+    <div class="review-item">
+      <div class="review-label">Question 3</div>
+      <div class="review-question">Dialogues used</div>
+      <div class="review-target"><div class="target-badge">&#127919; 3</div><div class="target-text">Target</div></div>
+      <div class="counter-row">
+        <button class="counter-btn" onclick="manualCounter('dlg',-1)">&#8722;</button>
+        <div class="counter-val" id="val-dlg">0</div>
+        <button class="counter-btn" onclick="manualCounter('dlg',1)">&#43;</button>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-dlg"></div></div>
+      <div class="cheer" id="cheer-dlg"></div>
+    </div>
+    <div class="review-item">
+      <div class="review-label">Question 4</div>
+      <div class="review-question">Good words &amp; phrases used</div>
+      <div class="review-target"><div class="target-badge">&#127919; 10</div><div class="target-text">Target</div></div>
+      <div class="counter-row">
+        <button class="counter-btn" onclick="manualCounter('gw',-1)">&#8722;</button>
+        <div class="counter-val" id="val-gw">0</div>
+        <button class="counter-btn" onclick="manualCounter('gw',1)">&#43;</button>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-gw"></div></div>
+      <div class="cheer" id="cheer-gw"></div>
+    </div>
+  </div>
+</div>
+
+<div class="print-note">&#9999;&#65039; Teacher Ari &middot; Primary 6 Composition Aid</div>
+</div>
+
+<script>
+var THEMES={
+  courage:{
+    badge:'#c0392b',accent:'#e74c3c',pillBg:'#fde8e0',pillShadow:'#f9c4aa',
+    topicBg:'#fff0e0',topicBorder:'#ffd0a0',topicColor:'#8a4400',
+    topicActiveBg:'#ffd0a0',topicActiveBorder:'#f4845f',topicActiveColor:'#5a2000',topicActiveShadow:'0 3px 0 #f4845f',
+    comboBg:'linear-gradient(160deg,#fffdf9,#fff4f0)',comboBorder:'#ffd0a0',
+    compoTitleBg:'#fff0e0',compoTitleColor:'#8a4400',compoIconBg:'#fff0e0',
+    phraseBorderLeft:'#f4845f',phraseBg:'#fff0e0',
+    titleSpan:'A Courageous Story!',pill:'&#128170; Theme: Courage',
+    words:[
+      ['chip-orange','courageous'],['chip-orange','determined'],['chip-orange','resolute'],
+      ['chip-coral','apprehensive'],['chip-coral','hesitant'],['chip-coral','dreaded'],
+      ['chip-blue','composed'],['chip-blue','steadfast'],['chip-blue','persevered'],
+      ['chip-gold','instinctively'],['chip-gold','braced'],['chip-gold','conviction'],
+      ['chip-mint','overcame'],['chip-mint','prevailed'],
+      ['chip-lilac','trembling'],['chip-lilac','mustered']
+    ],
+    phrases:[
+      ['&#128170;','She took a deep breath and stepped forward before her courage could fail her.'],
+      ['&#128064;','Deep down, he knew he could not simply stand by and do nothing.'],
+      ['&#128293;','His heart was pounding, but his feet kept moving.'],
+      ['&#129354;','She reminded herself that doing the right thing was always worth it.'],
+      ['&#127775;','For the first time, she felt genuinely proud of herself.'],
+      ['&#128170;','He swallowed his fear and said what needed to be said.'],
+      ['&#128534;','Her knees were shaking, but her voice came out steady.'],
+      ['&#129310;','Without thinking, she acted on instinct.']
+    ],
+    sntTell:'Priya was scared but she stood up and spoke anyway. She felt brave after.',
+    sntShow:'Priya\'s hands were cold and her throat was dry. She fixed her eyes on the wall ahead and told herself: just say it.',
+    sntTip:'&#128161; Show courage through what the body feels AND what the character tells themselves to keep going.',
+    topics:[
+      {id:'cou1',emoji:'&#128172;',label:'Standing Up to a Bully'},
+      {id:'cou2',emoji:'&#127942;',label:'Performing in Front of the School'},
+      {id:'cou3',emoji:'&#128221;',label:'Admitting You Were Wrong'},
+      {id:'cou4',emoji:'&#128690;',label:'Trying Something You Always Feared'}
+    ],
+    compos:{
+      cou1:{title:'&#128172; Standing Up to a Bully',introType:'flashback',paras:[
+        {label:'INTRO - Flashback',cls:'label-intro',html:'For weeks, Priya had watched the same thing happen at recess. A group of older boys would surround her classmate Wei and make fun of him. Every time, Priya had looked away and told herself it was none of her business. But one afternoon, watching it happen again from across the canteen, something shifted inside her. She put down her fork. She stood up.'},
+        {label:'PROBLEM',cls:'label-problem',html:'Priya\'s heart was pounding as she crossed the canteen. She felt apprehensive and her legs felt heavy. However, she kept walking. She knew she might get targeted next. Although she was smaller than the boys, she stopped in front of them and looked the ringleader in the eye.'},
+        {label:'SOLUTION',cls:'label-solution',html:'"Leave him alone," Priya said. Her voice was quieter than she had hoped, but it was steady. The boys stared at her, caught off guard. At that moment, a teacher appeared at the canteen entrance. The boys walked away quickly. Wei picked up his things and looked at Priya. "Thank you," he said quietly. "I did not think anyone would say anything."'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Priya reported what she had seen to her form teacher that afternoon. She felt unsettled but also resolute. For the first time, she felt genuinely proud of herself. She learnt that courage is not the absence of fear. It is choosing to act despite it, especially when someone else needs you to.'}
+      ]},
+      cou2:{title:'&#127942; Performing in Front of the School',introType:'person',paras:[
+        {label:'INTRO - Person',cls:'label-intro',html:'Marcus was twelve years old and terrified of speaking in public. He had avoided it since Primary Two, when he had frozen on stage and gone completely blank. So when his English teacher entered his name into the school speech competition without asking him, he nearly walked out of the classroom. He spent the next two weeks wondering how to get out of it.'},
+        {label:'PROBLEM',cls:'label-build',html:'He practised every evening in front of his bedroom mirror. However, on the morning of the competition, standing backstage and listening to the crowd, all his preparation felt useless. His mouth went dry. His hands would not stop trembling. The student before him walked off the stage. It was his turn.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Marcus stepped into the lights and looked out at the audience. For a moment, he could not move. Then he took a slow breath and began. His voice was unsteady at first. However, it grew steadier with each line. When he finished, the hall applauded. His teacher was smiling from the front row. "I knew you had it in you, Marcus," she told him afterwards.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Marcus placed third in the competition. Despite this, he walked home feeling lighter than he had in years. He learnt that the thing you fear most can also become the thing you are most proud of, and that the only way past fear is to go through it.'}
+      ]},
+      cou3:{title:'&#128221; Admitting You Were Wrong',introType:'dialogue',paras:[
+        {label:'INTRO - Dialogue',cls:'label-intro',html:'"I heard you told everyone I cheated in the Science test," said Kai, standing in the corridor with his arms crossed. Twelve-year-old Sam froze. He had said it without thinking, just to explain why Kai had scored higher. But the words had spread quickly and reached Kai before Sam could take them back. Kai was looking at him with real hurt in his eyes, and Sam had no excuse ready.'},
+        {label:'PROBLEM',cls:'label-problem',html:'Sam felt guilty. He thought about making something up or denying it. However, the look on Kai\'s face stopped him. They had been friends for three years. Deep down, Sam knew he could not simply walk away from this. He had said something untrue and hurtful, and he was the only one who could fix it.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Sam took a breath. "You are right. I said it and I should not have. I was jealous and I made up something that was not true. I am sorry, Kai." His face turned red and he stared at the floor, but he did not take it back. Kai was quiet for a long moment. In spite of this, he eventually nodded. "Thank you for not lying to me," he said.'},
+        {label:'MORAL',cls:'label-moral',html:'Before long, Sam went to each classmate he had spoken to and corrected what he had said. It was uncomfortable, but he did it. He learnt that owning up to a mistake, even when it costs you your pride, is what separates someone who means well from someone who actually does well.'}
+      ]},
+      cou4:{title:'&#128690; Trying Something You Always Feared',introType:'setting',paras:[
+        {label:'INTRO - Setting',cls:'label-intro',html:'The swimming pool was bright and loud on Saturday morning. Twelve-year-old Zoe stood at the edge of the deep end and looked down at the water far below. Students around her were jumping in without hesitation, laughing as they surfaced. Zoe had been afraid of deep water since she was six. Her coach stood beside her and said nothing. He just waited. Zoe had been standing there for five minutes.'},
+        {label:'PROBLEM',cls:'label-build',html:'Every time she prepared to jump, her body refused. Her feet stayed on the tiles and her mind filled with the same old fear. Although she knew the water was safe and her coach was there, the fear felt completely real. She felt humiliated and frustrated with herself. The other students had stopped jumping and were watching her now.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Her coach spoke quietly. "You do not have to do it for anyone else. Just do it for you." Zoe stared at the water. She told herself: three seconds of courage. She counted to three and jumped. The water closed over her head. When she surfaced, she felt something she had not expected. Not just relief, but something close to exhilaration. She pulled herself out of the pool. "Again," she said.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Zoe jumped four more times before the session ended. The fear did not disappear completely, but it no longer had the same hold over her. She learnt that courage is not a feeling. It is a decision, made in a few seconds, to try anyway.'}
+      ]}
+    }
+  },
+  friendship:{
+    badge:'#c0006e',accent:'#ff6b9d',pillBg:'#ffe0ef',pillShadow:'#ffb3d1',
+    topicBg:'#fff3f8',topicBorder:'#ffc8de',topicColor:'#8a0040',
+    topicActiveBg:'#ffc8de',topicActiveBorder:'#ff6b9d',topicActiveColor:'#5a0028',topicActiveShadow:'0 3px 0 #ff9fc0',
+    comboBg:'linear-gradient(160deg,#fffdf5,#fff0f8)',comboBorder:'#ffc8de',
+    compoTitleBg:'#ffe0ef',compoTitleColor:'#8a0040',compoIconBg:'#ffe0ef',
+    phraseBorderLeft:'#ff6b9d',phraseBg:'#fff3f8',
+    titleSpan:'A Friendship Story!',pill:'&#129309; Theme: Friendship',
+    words:[
+      ['chip-pink','loyal'],['chip-pink','sincere'],['chip-pink','remorseful'],['chip-pink','betrayed'],
+      ['chip-coral','resentful'],['chip-coral','estranged'],['chip-coral','misunderstood'],
+      ['chip-blue','reconciled'],['chip-blue','forgave'],['chip-blue','comforted'],
+      ['chip-gold','cherished'],['chip-gold','treasured'],['chip-gold','irreplaceable'],
+      ['chip-mint','mended'],['chip-mint','restored'],
+      ['chip-lilac','vulnerable'],['chip-lilac','confided'],['chip-lilac','approached']
+    ],
+    phrases:[
+      ['&#128149;','The silence between them was more painful than any argument.'],
+      ['&#128532;','She looked at the empty seat beside her and felt the full weight of what she had lost.'],
+      ['&#129303;','He swallowed his pride and took the first step towards making things right.'],
+      ['&#128170;','She looked her friend in the eye and said what needed to be said.'],
+      ['&#127775;','It was not a perfect reconciliation, but it was a beginning.'],
+      ['&#128064;','She realised that some friendships are worth fighting for, even when it is hard.'],
+      ['&#128148;','He had not realised how much he had taken the friendship for granted until it was gone.'],
+      ['&#10024;','A small smile broke through and just like that the tension between them began to ease.']
+    ],
+    sntTell:'Jess missed her friend and felt bad about what had happened.',
+    sntShow:'Jess kept looking at the empty seat beside her. She picked up her phone to text Amira twice and put it down twice. She did not know how to start.',
+    sntTip:'&#128161; Show the distance between two friends through what they do NOT say, the empty seat, or the message they do not send.',
+    topics:[
+      {id:'fri1',emoji:'&#128172;',label:'A Falling Out Over a Misunderstanding'},
+      {id:'fri2',emoji:'&#129296;',label:'A Friend Who Spread a Rumour'},
+      {id:'fri3',emoji:'&#128100;',label:'A New Student Nobody Talked To'},
+      {id:'fri4',emoji:'&#128149;',label:'A Friend Who Was There When It Mattered'}
+    ],
+    compos:{
+      fri1:{title:'&#128172; A Falling Out Over a Misunderstanding',introType:'flashback',paras:[
+        {label:'INTRO - Flashback',cls:'label-intro',html:'Two weeks ago, Jess and Amira had been inseparable. They had sat together every day since Primary Three, shared notes before every test, and texted each other every evening. Then one Tuesday, Amira saw a screenshot of a message that looked like Jess had said something unkind about her behind her back. Amira had not waited to ask about it. She simply went quiet. That was two weeks ago.'},
+        {label:'PROBLEM',cls:'label-problem',html:'Since then, Jess had tried to explain twice and been ignored both times. She felt misunderstood and resentful, but she also missed her friend. She looked at the empty seat beside her and felt the full weight of what she had lost. She knew she had to try one more time, even if it did not work.'},
+        {label:'SOLUTION',cls:'label-solution',html:'After school on Friday, Jess waited by the gate. When Amira appeared, Jess stepped forward. "Please just let me show you the full message. The screenshot was taken out of context. I never said what you think I said," she told her. Amira hesitated. Then she looked at the phone. Her expression changed. "I should have asked you first," she said quietly. A small smile broke through and just like that the tension between them began to ease.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, they sat outside the school and talked for a long time. The misunderstanding had cost them two painful weeks. Jess learnt that even the closest friendships can be damaged by assumptions, and that asking first, rather than assuming the worst, is what keeps them strong.'}
+      ]},
+      fri2:{title:'&#129296; A Friend Who Spread a Rumour',introType:'dialogue',paras:[
+        {label:'INTRO - Dialogue',cls:'label-intro',html:'"Did you hear what Ryan said about you?" a classmate whispered to twelve-year-old Sam as he sat down at his desk. Sam\'s stomach dropped. Ryan had been his closest friend since Primary Four. They had spent weekends together and shared every secret they had. Sam asked what had been said. When he found out, he felt as though the floor had shifted under him.'},
+        {label:'PROBLEM',cls:'label-problem',html:'Ryan had told several classmates that Sam had failed his Maths test and had been crying about it. It was true, but it had been shared in private and in trust. Although Sam tried to focus on his work, he could not. He felt betrayed and humiliated. He had not realised how much he had taken the friendship for granted until it was gone. He did not know what to say when Ryan sat next to him at lunch.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Sam waited until the others had left, then turned to face Ryan. "I told you that in confidence. Why did you tell everyone?" Ryan looked uncomfortable. He started to make an excuse, then stopped. "I do not know why I said it. I am sorry, Sam. That was wrong of me." His voice was quiet but sincere. Despite this, Sam did not immediately say it was fine. He nodded and said he needed some time. Ryan understood.'},
+        {label:'MORAL',cls:'label-moral',html:'Before long, Sam and Ryan had a longer conversation and slowly began to rebuild things. It took several weeks before it felt normal again. Sam learnt that trust, once broken, takes time to repair, and that a real friend is one who owns their mistakes without making excuses.'}
+      ]},
+      fri3:{title:'&#128100; A New Student Nobody Talked To',introType:'setting',paras:[
+        {label:'INTRO - Setting',cls:'label-intro',html:'The new student had been in the class for three weeks and nobody had spoken to him beyond what was necessary for group work. He sat at the back, ate lunch alone, and left the moment the bell rang. Twelve-year-old Mei had noticed, but like everyone else, she had told herself it was not her responsibility. Then one afternoon she overheard two classmates laughing about the fact that he had been sitting alone again. She put her bag down and walked over.'},
+        {label:'PROBLEM',cls:'label-build',html:'Mei was not sure what to say. She had her own friends and her own routine. However, she thought about her own first week at primary school and how much one kind word had meant. She picked up her lunch tray. Her friends at the usual table were watching her.'},
+        {label:'SOLUTION',cls:'label-solution',html:'She put her tray down across from him and said, "I am Mei. Mind if I sit here?" He looked up, clearly surprised. "Sure," he said. They talked for most of the lunch break. Before long, two of Mei\'s friends brought their trays over too. She realised that some friendships begin with nothing more than a decision to show up.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, the new student, whose name was Daniel, became a regular at their lunch table. Mei learnt that the most meaningful things we do for others often cost us very little, and that being the first one to say hello can change someone\'s entire experience of a place.'}
+      ]},
+      fri4:{title:'&#128149; A Friend Who Was There When It Mattered',introType:'person',paras:[
+        {label:'INTRO - Person',cls:'label-intro',html:'Kai was the kind of friend who never made a fuss. He did not give big speeches or make big promises. He just showed up. Twelve-year-old Sam had known him for five years, but he had never fully understood what that meant until the week his parents told him they were separating. That week, Sam stopped eating lunch properly and stopped answering messages. Kai noticed.'},
+        {label:'PROBLEM',cls:'label-build',html:'Sam did not want to talk about it. He brushed off questions from teachers and gave one-word answers to everyone. However, Kai did not ask. He just started arriving at the same bench where Sam ate alone, sitting down without saying much, and staying until the bell rang. The silence between them was not awkward. It was simply company. Sam did not know how to explain how much it mattered.'},
+        {label:'SOLUTION',cls:'label-solution',html:'One afternoon, Sam finally spoke. "I do not really know how to deal with all of this." Kai was quiet for a moment. Then he said, "You do not have to. I am just here." It was not a solution. It did not fix anything. However, it was exactly what Sam needed to hear. Before long, Sam began to open up slowly, at his own pace, and each time he did, Kai was there.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Sam came through that difficult period. He looked back on it and realised that Kai\'s quiet and steady presence had carried him through more than any advice could have. He learnt that the most irreplaceable kind of friend is not the loudest one. It is the one who simply refuses to leave.'}
+      ]}
+    }
+  },
+  perseverance:{
+    badge:'#0055a0',accent:'#4cc9f0',pillBg:'#daf0fb',pillShadow:'#b0dff5',
+    topicBg:'#f0f8ff',topicBorder:'#b0dff5',topicColor:'#003a70',
+    topicActiveBg:'#b0dff5',topicActiveBorder:'#4cc9f0',topicActiveColor:'#002a50',topicActiveShadow:'0 3px 0 #7bd4f5',
+    comboBg:'linear-gradient(160deg,#f5fcff,#f0f8ff)',comboBorder:'#b0dff5',
+    compoTitleBg:'#daf0fb',compoTitleColor:'#003a70',compoIconBg:'#daf0fb',
+    phraseBorderLeft:'#4cc9f0',phraseBg:'#f0f8ff',
+    titleSpan:'A Perseverance Story!',pill:'&#127945; Theme: Perseverance',
+    words:[
+      ['chip-blue','perseverance'],['chip-blue','resilient'],['chip-blue','tenacious'],['chip-blue','relentless'],
+      ['chip-coral','exhausted'],['chip-coral','disheartened'],['chip-coral','demoralised'],['chip-coral','defeated'],
+      ['chip-gold','determination'],['chip-gold','discipline'],['chip-gold','consistent'],['chip-gold','committed'],
+      ['chip-mint','overcame'],['chip-mint','prevailed'],['chip-mint','endured'],
+      ['chip-lilac','setback'],['chip-lilac','persisted'],['chip-lilac','refused']
+    ],
+    phrases:[
+      ['&#127945;','She refused to let one failure define the rest of her effort.'],
+      ['&#128170;','He gritted his teeth and kept going, even when he wanted to stop.'],
+      ['&#128293;','The only thing stronger than her doubt was her determination.'],
+      ['&#129354;','She reminded herself that every attempt, even the failed ones, was teaching her something.'],
+      ['&#127775;','For the first time in weeks, the work finally felt like it was going somewhere.'],
+      ['&#128064;','He looked at how far he had come, not at how far he still had to go.'],
+      ['&#128532;','The setback hurt, but she did not let it stop her.'],
+      ['&#128079;','What had once felt impossible now felt within reach.']
+    ],
+    sntTell:'Ahmad was tired and wanted to give up. He kept going anyway.',
+    sntShow:'Ahmad stared at the question until his eyes burned. He rubbed his face, looked at the clock, and picked up his pen again. Not yet, he told himself.',
+    sntTip:'&#128161; Show exhaustion AND the choice to keep going. The inner thought is what makes the reader root for the character.',
+    topics:[
+      {id:'per1',emoji:'&#128221;',label:'Studying Hard for an Important Exam'},
+      {id:'per2',emoji:'&#9917;',label:'Training Hard for a Sports Trial'},
+      {id:'per3',emoji:'&#127929;',label:'Practising for a School Performance'},
+      {id:'per4',emoji:'&#128187;',label:'Learning a Difficult New Skill'}
+    ],
+    compos:{
+      per1:{title:'&#128221; Studying Hard for an Important Exam',introType:'flashback',paras:[
+        {label:'INTRO - Flashback',cls:'label-intro',html:'Two months ago, Ling had looked at her Preliminary exam result and felt the floor drop out from beneath her. She had failed her Maths paper by three marks. Her teacher had said, calmly, that she still had time. Ling had nodded. But walking home that afternoon, she had made a quiet decision: she was going to do whatever it took. That evening, she made a study plan and stuck it above her desk.'},
+        {label:'PROBLEM',cls:'label-build',html:'The weeks that followed were hard. There were evenings when she sat at her desk for three hours and felt like she had understood nothing. She felt demoralised and, at times, exhausted in a way that sleep did not fix. However, she returned to her desk each morning. She reminded herself that every attempt, even the failed ones, was teaching her something.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Her form teacher stayed back one Friday to go through her weak areas with her. "You have improved more than you think, Ling. The hard work is showing," she said. Ling looked at her marked papers from a month ago and compared them to the latest ones. The difference was real. For the first time in weeks, the work finally felt like it was going somewhere. She walked home that afternoon feeling lighter.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Ling sat for the exam and achieved a score she was proud of. She did not score perfectly, but she knew how much every mark had cost her. She learnt that talent is only part of the equation. Perseverance, shown up quietly every day, is what carries you the rest of the way.'}
+      ]},
+      per2:{title:'&#9917; Training Hard for a Sports Trial',introType:'setting',paras:[
+        {label:'INTRO - Setting',cls:'label-intro',html:'The school field was quiet at half past six in the morning. Ahmad had set his alarm for five-forty-five so he could run intervals before school started. He had been doing this every weekday for six weeks, since the day the football trials were announced. His legs ached by Thursday each week. However, he was at the field every morning without fail, starting the same loop again.'},
+        {label:'PROBLEM',cls:'label-build',html:'Three weeks before the trials, Ahmad twisted his ankle during training and had to rest for a week. He sat on the bench watching his classmates practise and felt defeated and disheartened. The setback hurt, but he did not let it stop him. The moment the doctor cleared him, he was back on the field, carefully at first and then with full effort.'},
+        {label:'SOLUTION',cls:'label-solution',html:'On the day of the trials, Ahmad was not the fastest player. Despite this, his coach noticed something else. "Ahmad, your commitment over these past weeks has been outstanding," he said after the session. "That kind of effort is exactly what this team needs." Ahmad was selected. What had once felt impossible now felt within reach. He stood on the field and breathed slowly.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Ahmad went on to play in the inter-school competition. He was not the star player, but he was always ready and always gave his full effort. He learnt that dedication, the quiet and unglamorous kind, is what separates those who almost make it from those who do.'}
+      ]},
+      per3:{title:'&#127929; Practising for a School Performance',introType:'person',paras:[
+        {label:'INTRO - Person',cls:'label-intro',html:'Twelve-year-old Maya was not the most naturally gifted violinist in her school orchestra. She knew this, and so did her conductor. What she had was something else: she never gave up. When a piece was difficult, she practised it more. When she made the same mistake three times in a row, she stopped, found where it was going wrong, and started again from that bar. The annual school concert was six weeks away and she had been given a solo.'},
+        {label:'PROBLEM',cls:'label-build',html:'The solo was genuinely difficult. There was a section in the third movement that her fingers could not seem to get right, no matter how many times she repeated it. Furthermore, at the rehearsal three weeks before the concert, she stumbled through that section in front of the whole orchestra. Her face burned. She refused to let one failure define the rest of her effort. That evening she practised the section over fifty times.'},
+        {label:'SOLUTION',cls:'label-solution',html:'On the night of the concert, Maya walked onto the stage and looked out at the full hall. Her conductor gave her a small nod from the side. She raised her bow. When she reached the difficult section in the third movement, she played it cleanly and without hesitation. When the piece ended, she lowered her bow slowly. "That was everything we worked for," her conductor told her afterwards.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Maya received a long round of applause. However, what she carried home that night was not the applause. It was the knowledge that she had earned every note. She learnt that real skill is built in the hours no one watches, and that the stage is simply where the practice finally shows.'}
+      ]},
+      per4:{title:'&#128187; Learning a Difficult New Skill',introType:'dialogue',paras:[
+        {label:'INTRO - Dialogue',cls:'label-intro',html:'"This is impossible," muttered twelve-year-old Ethan, pushing his laptop aside. He had been trying to build a simple website for three weeks as part of a school project. Every time he thought he had understood something, the next step broke everything he had built. His older brother, who was sitting nearby, glanced over. "Everything is impossible until it is not," he said. Ethan pulled the laptop back towards him.'},
+        {label:'PROBLEM',cls:'label-build',html:'The project was due in two weeks and Ethan still could not get the most basic elements to work. He felt exhausted and disheartened. However, he noticed that the errors were different now. Not fewer, but different. Which meant something was changing. He looked at how far he had come, not at how far he still had to go. He kept going.'},
+        {label:'SOLUTION',cls:'label-solution',html:'The night before the deadline, Ethan\'s website finally came together. It was not polished, but it worked. He leaned back and stared at the screen for a long moment. What had once felt impossible now felt within reach. He called his brother over. "I got it," he said simply. His brother looked at the screen and nodded. "I never doubted it," he said.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Ethan presented his project and received strong feedback. More than the grade, he kept the lesson: that difficulty is not a sign that you cannot do something. It is a sign that you have not done it yet. He learnt that perseverance is not a grand gesture. It is the quiet decision, made again and again, to keep going.'}
+      ]}
+    }
+  },
+  gratitude:{
+    badge:'#1a7a5b',accent:'#43aa8b',pillBg:'#d4f5ea',pillShadow:'#a8e6d0',
+    topicBg:'#f0faf6',topicBorder:'#b8e8d8',topicColor:'#1a5c45',
+    topicActiveBg:'#d0f5ef',topicActiveBorder:'#2ec4b6',topicActiveColor:'#0a5c52',topicActiveShadow:'0 3px 0 #9ae8dd',
+    comboBg:'linear-gradient(160deg,#f5fffa,#f0fff8)',comboBorder:'#b8e8d8',
+    compoTitleBg:'#d0f5ef',compoTitleColor:'#0a7a6e',compoIconBg:'#d0f5ef',
+    phraseBorderLeft:'#43aa8b',phraseBg:'#f0faf6',
+    titleSpan:'A Gratitude Story!',pill:'&#128149; Theme: Gratitude',
+    words:[
+      ['chip-mint','grateful'],['chip-mint','appreciative'],['chip-mint','fortunate'],['chip-mint','cherished'],
+      ['chip-blue','humbled'],['chip-blue','touched'],['chip-blue','overwhelmed'],['chip-blue','moved'],
+      ['chip-gold','selfless'],['chip-gold','sacrificed'],['chip-gold','dedication'],['chip-gold','tireless'],
+      ['chip-coral','overlooked'],['chip-coral','unnoticed'],
+      ['chip-lilac','realised'],['chip-lilac','reflected'],['chip-lilac','acknowledged'],['chip-lilac','expressed']
+    ],
+    phrases:[
+      ['&#128149;','A warm feeling spread through her chest as she finally understood what had been done for her.'],
+      ['&#128064;','She had walked past it every day without ever truly seeing it.'],
+      ['&#129303;','She held his hand and stayed. She did not need to say anything.'],
+      ['&#127775;','It was a small moment, but it stayed with her for a long time.'],
+      ['&#128557;','Tears came before she had a chance to stop them.'],
+      ['&#128218;','She realised that some people give without ever expecting to be noticed.'],
+      ['&#129354;','He had been looking for something extraordinary without realising it was right in front of him.'],
+      ['&#128170;','She picked up her pen and wrote the words she had been meaning to say for a long time.']
+    ],
+    sntTell:'Priya felt grateful. She realised how much her teacher had done for her.',
+    sntShow:'Priya stood in the corridor after the last lesson and looked at her marked exercise book. Every page had comments. Every error had been explained. She had never once wondered how long that took.',
+    sntTip:'&#128161; Show the character noticing something they had always taken for granted. The shift in perspective is the heart of a gratitude story.',
+    topics:[
+      {id:'gra1',emoji:'&#128218;',label:'A Teacher Who Never Gave Up on You'},
+      {id:'gra2',emoji:'&#128106;',label:'Realising How Much Your Parents Do'},
+      {id:'gra3',emoji:'&#128101;',label:'A Friend Who Helped You Through a Tough Time'},
+      {id:'gra4',emoji:'&#127891;',label:'Getting a Second Chance You Did Not Expect'}
+    ],
+    compos:{
+      gra1:{title:'&#128218; A Teacher Who Never Gave Up on You',introType:'setting',paras:[
+        {label:'INTRO - Setting',cls:'label-intro',html:'The classroom was empty after school. Most students had already left, but twelve-year-old Priya was still at her desk, staring at her marked Maths paper. She had failed again. She was about to pack her bag when Mrs Tan walked back in, set down her own bag, pulled a chair up beside Priya\'s desk, and said, "Let\'s go through it together."'},
+        {label:'PROBLEM',cls:'label-build',html:'This was not the first time. Mrs Tan had been doing this for weeks, giving up her afternoons without being asked. Priya had accepted it without thinking much about it. She had assumed it was just part of the job. However, one afternoon she mentioned it to her mother. Her mother was quiet for a moment. "Do you know that teachers are not required to do that? She is choosing to," she said.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Priya stopped walking. She thought about all the afternoons Mrs Tan had stayed behind, all the comments on every page of her exercise book, the extra practice sets handed over without any ceremony. She had walked past it every day without ever truly seeing it. The next morning, she arrived early and waited outside the staffroom. When Mrs Tan appeared, Priya held out a card she had written the night before. "I just wanted you to know that I noticed. Thank you," she said.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Mrs Tan read the card and smiled. She said simply, "That is all I needed to hear." Priya learnt that gratitude is not only a feeling. It is something you must choose to express. She realised that some people give without ever expecting to be noticed, and that acknowledging them is one of the most important things we can do.'}
+      ]},
+      gra2:{title:'&#128106; Realising How Much Your Parents Do',introType:'flashback',paras:[
+        {label:'INTRO - Flashback',cls:'label-intro',html:'Twelve-year-old Sam had always known, in a general way, that his parents worked hard. His father left before Sam woke up and came home after dinner. His mother packed his bag, prepared his meals, and stayed up late checking his homework. Sam knew these things without ever really thinking about them. Then one evening, his father came home and sat at the kitchen table without taking off his jacket, and Sam noticed how tired he looked.'},
+        {label:'PROBLEM',cls:'label-build',html:'Sam had been irritated that week about a school project and his results. He had been short-tempered at dinner and had snapped at his mother over something small. However, looking at his father sitting there, too tired to even pour himself a glass of water, Sam felt ashamed. He thought about what his parents did every single day and what he had done with the evening they had given him.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Sam got up quietly, poured a glass of water, and set it down in front of his father without saying anything. His father looked up, surprised. Sam sat down beside him. "Is there anything I can do to help?" he asked. His father smiled. Not the tired smile he usually put on to seem fine. "Just do well in school," he said. "That is enough for us." It was a small moment, but it stayed with Sam for a long time.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Sam began to pay more attention. He helped without being asked. He said thank you more. He noticed what was being done for him every day. He learnt that gratitude is not a grand gesture. Most of the time, it is the small acknowledgement that says: I see you, and I do not take it for granted.'}
+      ]},
+      gra3:{title:'&#128101; A Friend Who Helped You Through a Tough Time',introType:'dialogue',paras:[
+        {label:'INTRO - Dialogue',cls:'label-intro',html:'"You have been quiet all week. Are you alright?" Lily asked, setting her tray down next to Mei without waiting for an invitation. Twelve-year-old Mei had been hoping nobody would notice. Her parents had been arguing a lot at home and she had not been sleeping well. She had told no one. She looked at Lily and said, "I am fine." Lily looked at her for a moment and said, "Okay. I am here if you are not."'},
+        {label:'PROBLEM',cls:'label-build',html:'Lily did not push. She did not ask questions or offer advice. She simply started showing up. She sat with Mei at lunch, walked with her to the next class, and sent short messages in the evenings. Although Mei had not told Lily what was wrong, Lily\'s presence made the weight of it easier to carry. The silence between them was not empty. It was full of something Mei could not name but was deeply grateful for.'},
+        {label:'SOLUTION',cls:'label-solution',html:'One afternoon, Mei finally told Lily what had been happening at home. She had not planned to. The words came when she felt safe enough to say them. Lily listened without interrupting. When Mei finished, Lily said, "Thank you for telling me. I am glad you did not have to go through that alone." Tears came before Mei had a chance to stop them. Not from sadness, but from relief.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, things at home improved over time. Mei looked back on that period and knew that Lily\'s steady presence had made it survivable. She learnt that the most meaningful thing one person can do for another is simply to show up, not with solutions, but with company.'}
+      ]},
+      gra4:{title:'&#127891; Getting a Second Chance You Did Not Expect',introType:'person',paras:[
+        {label:'INTRO - Person',cls:'label-intro',html:'Twelve-year-old Ethan was not a model student. He was bright, his teachers said, but he did not always apply himself. He handed things in late, forgot to study for minor tests, and spent more time thinking about football than about his lessons. His Preliminary exam results reflected this honestly. He had scored well below what he was capable of. He expected a stern conversation. What he got instead was a question.'},
+        {label:'PROBLEM',cls:'label-build',html:'His form teacher, Mr Yap, asked Ethan to stay back after the results were returned. However, instead of a reprimand, Mr Yap asked him a single question: "What do you think you are actually capable of, if you tried?" Ethan did not have an answer. He had never been asked that before. The question stayed with him all the way home. That evening, he sat at his desk for the first time in weeks and opened his textbook.'},
+        {label:'SOLUTION',cls:'label-solution',html:'Mr Yap offered to check in with Ethan every Friday to go through the week\'s work. He did not have to. Ethan understood that. He realised that someone had seen more in him than he had seen in himself and had chosen to invest time in it. He did not want to waste that. He started submitting work on time and asking questions in class. Before long, he was one of the more engaged students in the room.'},
+        {label:'MORAL',cls:'label-moral',html:'In the end, Ethan\'s exam results were much better than his Preliminary had suggested. He thanked Mr Yap on the last day of school. "I did not do anything," Mr Yap said. "You did." Ethan understood what he meant. He learnt that a second chance is only as valuable as what you do with it, and that the best response to someone\'s belief in you is to prove them right.'}
+      ]}
+    }
+  }
+};
+
+var currentTheme=null;
+var editMode=false;
+var cVal={conn:0,dlg:0,gw:0};
+var cTarget={conn:6,dlg:3,gw:10};
+
+// tap a reference item (chip, phrase, connector) in the helper sections
+function tapRef(el,key){
+  el.classList.toggle('used');
+  var delta=el.classList.contains('used')?1:-1;
+  cVal[key]=Math.max(0,cVal[key]+delta);
+  updateCounter(key);
+}
+
+// set up delegation for phrase-list and chips using tapRef pattern
+function setupRefDelegation(){
+  // chips
+  var chips=document.querySelectorAll('#words-chips .chip');
+  var i;
+  for(i=0;i<chips.length;i++){
+    (function(ch){
+      ch.onclick=function(){tapRef(ch,'gw');};
+    })(chips[i]);
+  }
+  // phrases
+  var phrases=document.querySelectorAll('#phrases-list li[data-ref="1"]');
+  for(i=0;i<phrases.length;i++){
+    (function(li){
+      li.onclick=function(){tapRef(li,'gw');};
+    })(phrases[i]);
+  }
+}
+
+function selectTheme(key){
+  currentTheme=key;var t=THEMES[key];var i,btn;
+  document.getElementById('theme-badge').style.background=t.badge;
+  document.getElementById('theme-title-span').style.color=t.accent;
+  document.getElementById('theme-title-span').innerHTML=t.titleSpan;
+  var pill=document.getElementById('theme-pill');
+  pill.style.background=t.pillBg;pill.style.boxShadow='0 4px 0 '+t.pillShadow;pill.innerHTML=t.pill;
+  var allTabs=document.getElementsByClassName('theme-tab');
+  for(i=0;i<allTabs.length;i++){allTabs[i].style.opacity='0.55';}
+  document.getElementById('ttab-'+key).style.opacity='1';
+
+  var grid=document.getElementById('topic-grid');grid.innerHTML='';
+  for(i=0;i<t.topics.length;i++){
+    var tp=t.topics[i];var b=document.createElement('button');
+    b.className='topic-btn';b.id='tbtn-'+tp.id;
+    b.style.background=t.topicBg;b.style.borderColor=t.topicBorder;b.style.color=t.topicColor;
+    b.innerHTML='<span class="emoji">'+tp.emoji+'</span>'+tp.label;
+    (function(id){b.onclick=function(){selectTopic(id);};})(tp.id);
+    grid.appendChild(b);
+  }
+
+  var wc=document.getElementById('words-chips');wc.innerHTML='';
+  for(i=0;i<t.words.length;i++){
+    var sp=document.createElement('span');
+    sp.className='chip '+t.words[i][0];
+    sp.textContent=t.words[i][1];
+    (function(s){s.onclick=function(){tapRef(s,'gw');};})(sp);
+    wc.appendChild(sp);
+  }
+
+  var pl=document.getElementById('phrases-list');pl.innerHTML='';
+  for(i=0;i<t.phrases.length;i++){
+    var li=document.createElement('li');
+    li.style.background=t.phraseBg;
+    li.style.borderLeft='4px solid '+t.phraseBorderLeft;
+    li.setAttribute('data-ref','1');
+    li.innerHTML='<span>'+t.phrases[i][0]+'</span> '+t.phrases[i][1];
+    (function(l){l.onclick=function(){tapRef(l,'gw');};})(li);
+    pl.appendChild(li);
+  }
+
+  // reset connector cards
+  var conjs=document.querySelectorAll('#conj-grid .conj-card');
+  for(i=0;i<conjs.length;i++){conjs[i].classList.remove('used');}
+
+  document.getElementById('snt-examples').innerHTML=
+    '<div class="snt-box snt-tell"><div class="snt-label">&#10060; TELL</div><p>'+t.sntTell+'</p></div>'+
+    '<div class="snt-box snt-show"><div class="snt-label">&#10003; SHOW</div><p>'+t.sntShow+'</p></div>';
+  document.getElementById('snt-tip').innerHTML=t.sntTip;
+
+  var cc=document.getElementById('compo-card');
+  cc.style.background=t.comboBg;cc.style.border='2px solid '+t.comboBorder;
+  document.getElementById('compo-icon').style.background=t.compoIconBg;
+  document.getElementById('compo-area').innerHTML=
+    '<p style="font-size:14px;font-weight:700;color:#999;text-align:center;padding:16px 0;">Now pick a topic above.</p>';
+}
+
+function selectTopic(id){
+  if(!currentTheme){return;}
+  var t=THEMES[currentTheme];var c=t.compos[id];var i,btn;
+  var allBtns=document.getElementsByClassName('topic-btn');
+  for(i=0;i<allBtns.length;i++){
+    allBtns[i].style.background=t.topicBg;allBtns[i].style.borderColor=t.topicBorder;
+    allBtns[i].style.color=t.topicColor;allBtns[i].style.boxShadow='none';
+  }
+  btn=document.getElementById('tbtn-'+id);
+  btn.style.background=t.topicActiveBg;btn.style.borderColor=t.topicActiveBorder;
+  btn.style.color=t.topicActiveColor;btn.style.boxShadow=t.topicActiveShadow;
+
+  var html='<div>';
+  html+='<div class="compo-title" style="background:'+t.compoTitleBg+';color:'+t.compoTitleColor+';">'+c.title+'</div>';
+  for(i=0;i<c.paras.length;i++){
+    var pr=c.paras[i];var mb=(i===c.paras.length-1)?'margin-bottom:0;':'';
+    html+='<div class="para-block" style="'+mb+'"><span class="para-label '+pr.cls+'">'+pr.label+'</span><p>'+pr.html+'</p></div>';
+  }
+  html+='</div>';
+  document.getElementById('compo-area').innerHTML=html;
+  if(editMode){
+    var paras=document.querySelectorAll('#compo-area .para-block p');
+    for(i=0;i<paras.length;i++){paras[i].setAttribute('contenteditable','true');}
+  }
+}
+
+function toggleEdit(){
+  editMode=!editMode;var btn=document.getElementById('edit-btn');
+  var paras=document.querySelectorAll('#compo-area .para-block p');var i;
+  if(editMode){btn.innerHTML='&#128274; Lock';btn.className='edit-btn active';for(i=0;i<paras.length;i++){paras[i].setAttribute('contenteditable','true');}}
+  else{btn.innerHTML='&#9999;&#65039; Edit';btn.className='edit-btn';for(i=0;i<paras.length;i++){paras[i].setAttribute('contenteditable','false');}}
+}
+
+function saveCompo(){
+  var i,lines=[],title='My Composition';
+  var titleEl=document.querySelector('#compo-area .compo-title');if(titleEl){title=titleEl.innerText;}
+  var blocks=document.querySelectorAll('#compo-area .para-block');lines.push(title);lines.push('');
+  for(i=0;i<blocks.length;i++){
+    var lbl=blocks[i].querySelector('.para-label');var par=blocks[i].querySelector('p');
+    if(lbl){lines.push('['+lbl.innerText+']');}if(par){lines.push(par.innerText);}lines.push('');
+  }
+  var text=lines.join('\n');
+  if(navigator.share){navigator.share({title:title,text:text}).catch(function(){downloadText(text,title);});}
+  else{downloadText(text,title);}
+  var sb=document.getElementById('save-btn');sb.innerHTML='&#10003; Saved!';sb.className='save-btn saved';
+  setTimeout(function(){sb.innerHTML='&#128190; Save';sb.className='save-btn';},2000);
+}
+
+function downloadText(text,title){
+  var fname=title.replace(/[^a-z0-9]/gi,'_')+'.txt';
+  var blob=new Blob([text],{type:'text/plain'});var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download=fname;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function manualCounter(key,delta){
+  cVal[key]=Math.max(0,Math.min(cVal[key]+delta,cTarget[key]*2));updateCounter(key);
+}
+
+function updateCounter(key){
+  var v=cVal[key],t=cTarget[key];
+  var ve=document.getElementById('val-'+key);
+  var be=document.getElementById('bar-'+key);
+  var ce=document.getElementById('cheer-'+key);
+  ve.innerHTML=v;ve.style.color=(v>=t)?'#f9c74f':'#ffffff';
+  var pct=Math.round((v/t)*100);if(pct>100){pct=100;}be.style.width=pct+'%';
+  if(v===0){ce.innerHTML='';}
+  else if(v>=t){ce.innerHTML='&#11088; Target reached!';}
+  else if(v>=Math.ceil(t/2)){ce.innerHTML='&#128170; Almost there!';}
+  else{ce.innerHTML='&#128216; Keep going!';}
+}
+
+function selectIntro(key){
+  var ids=['setting','dialogue','flashback','person'],i,btn;
+  for(i=0;i<ids.length;i++){
+    btn=document.getElementById('opt-'+ids[i]);
+    if(btn){btn.style.background='rgba(255,255,255,0.12)';btn.style.color='rgba(255,255,255,0.7)';btn.style.borderColor='rgba(255,255,255,0.2)';}
+  }
+  btn=document.getElementById('opt-'+key);
+  if(btn){btn.style.background='#f9c74f';btn.style.color='#1a1a2e';btn.style.borderColor='#f9c74f';}
+  document.getElementById('cheer-intro').innerHTML='&#9989; Great choice!';
+}
+</script>
+</body>
+</html>
